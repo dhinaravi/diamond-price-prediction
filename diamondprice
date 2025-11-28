@@ -1,0 +1,51 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+# 1) Load dataset
+df = pd.read_csv("gemstone.csv")
+print(df.head())
+
+# 2) Use only simple numeric features for beginners
+# (carat affects price the most, so we choose it)
+X = df[["carat"]]      # features
+y = df["price"]        # target
+
+# 3) Train test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4) Build and train Linear Regression model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 5) Predict
+y_pred = model.predict(X_test)
+
+# 6) Evaluate model
+r2 = r2_score(y_test, y_pred)
+print("\nModel Accuracy (R² Score):", r2)
+
+# 7) Visualization 1: Scatter plot of carat vs price
+plt.scatter(df["carat"], df["price"], s=5)
+plt.xlabel("Carat")
+plt.ylabel("Price")
+plt.title("Scatter Plot : Carat vs Price")
+plt.show()
+
+# 8) Visualization 2: Prediction line
+plt.scatter(X_test, y_test, s=5, label="Actual Price")
+plt.plot(X_test, y_pred, color="red", label="Predicted Price")
+plt.xlabel("Carat")
+plt.ylabel("Price")
+plt.title("Prediction Line on Test Data")
+plt.legend()
+plt.show()
+
+# 9) Try predicting price manually
+carat_value = float(input("\nEnter diamond carat value: "))
+predicted_price = model.predict([[carat_value]])
+print("Predicted Price = ₹", round(predicted_price[0], 2))
